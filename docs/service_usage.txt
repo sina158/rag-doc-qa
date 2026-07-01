@@ -1,0 +1,36 @@
+Using the rag-doc-qa service
+
+The service ingests plain-text and Markdown files from the docs folder, builds
+a TF-IDF index over their chunks at startup, and answers questions through a
+single HTTP endpoint.
+
+Asking a question
+
+Send a POST request to the /ask endpoint with a JSON body containing a
+"question" field and an optional "top_k" field that controls how many passages
+are retrieved. The response contains the answer, the answer mode, and a list of
+citations. Each citation records the source file, the chunk index, the cosine
+similarity score, and the passage text, so every answer is traceable back to
+the exact text it came from.
+
+Answer modes
+
+The response mode is either "generative" or "extractive". In generative mode a
+language model has synthesized the answer from the retrieved passages and cited
+its sources. In extractive mode no language model is configured, so the service
+returns the retrieved passages themselves as the answer. Extractive mode lets
+the service run with zero configuration and no API keys.
+
+Enabling the language model
+
+To enable generative answers, set the ANTHROPIC_API_KEY environment variable to
+use Anthropic's Claude models, or set the OPENAI_API_KEY environment variable to
+use OpenAI models. When a key is present the service passes the retrieved
+passages to the model with a grounding prompt that forbids answering from
+outside the provided context. No keys are stored in the code, and the service
+never sends your documents anywhere unless a key is configured.
+
+Checking service health
+
+The /health endpoint reports whether the service is running, how many chunks
+are indexed, and whether a language model provider is currently enabled.
